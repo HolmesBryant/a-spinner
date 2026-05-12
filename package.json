@@ -1,0 +1,39 @@
+{
+  "name": "a-spinner",
+  "description": "Custom element that displays a variety of spinners.",
+  "version": "1.0.0",
+  "license": "GPL-3.0-or-later",
+  "author": "Holmes Bryant <webmaastaa@gmail.com>",
+  "homepage": "https://github.com/HolmesBryant/a-spinner",
+  "type": "module",
+  "main": "./dist/a-spinner.min.js",
+  "module": "./dist/a-spinner.min.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HolmesBryant/a-spinner.git"
+  },
+  "keywords": [
+    "module",
+    "component"
+  ],
+  "exports": {
+    ".": "./dist/a-spinner.min.js",
+    "./src/a-spinner.js": "./src/a-spinner.js"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "bugs": {
+    "url": "https://github.com/HolmesBryant/a-spinner/issues"
+  },
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "python3 server.py"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "latest",
+    "@rollup/plugin-terser": "latest",
+    "rollup": "latest"
+  }
+}

@@ -1,0 +1,64 @@
+/* @file /src/a-spinner-shadow.css */
+
+:host {
+	--size: 100px;
+	--speed: 1s;
+	--text-color: black;
+
+	background: white;
+	display: inline-block;
+	width: 200px;
+	height: 200px;
+}
+
+#wrapper {
+	border: 1px solid lime;
+	background: rgba(0, 0, 0, 0.8);
+	align-items: center;
+	display: flex;
+	height: 100%;
+	justify-content: center;
+	position: relative;
+	width: 100%;
+}
+
+#dialog {
+	border: 1px solid orange;
+	align-items: center;
+	background: transparent;
+	box-sizing: border-box;
+	color: var(--text-color);
+	display: flex;
+	font-size: var(--size);
+	justify-content: center;
+	opacity: 0;
+	outline: unset;
+	padding: 0;
+	line-height: 0;
+	width: var(--size);
+	height: var(--size);
+	max-width: 100%;
+	max-height: 100%;
+	transition:
+		transform var(--speed),
+		opacity var(--speed)
+}
+
+#dialog[open] {
+	animation: rotate;
+	animation-duration: var(--speed);
+	animation-iteration-count: infinite;
+	animation-timing-function: linear;
+	opacity: 1;
+}
+
+@keyframes rotate {
+	from { transform: rotate(0deg) }
+	to { transform: rotate(360deg) }
+}
+
+@media (prefers-color-scheme: dark) {
+	:host {
+		--text-color: white;
+	}
+}
