@@ -29,7 +29,7 @@
   },
   "scripts": {
     "build": "rollup -c",
-    "dev": "python3 server.py"
+    "dev": "reload"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "latest",

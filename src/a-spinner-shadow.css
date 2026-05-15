@@ -1,42 +1,52 @@
 /* @file /src/a-spinner-shadow.css */
 
 :host {
-	--size: 100px;
-	--speed: 1s;
-	--text-color: black;
+	--backdrop: rgba(0, 0, 0, 0.8);
+	--border-style: solid;
+	--border-width: 0px;
+	--size: 50;
+	--speed: 1.5s;
+	--color: black;
+	--border-color: dodgerblue;
 
-	background: white;
+	--height: calc(var(--size) * 1px);
+
 	display: inline-block;
-	width: 200px;
-	height: 200px;
+	height: 100%;
+	width: 100%;
 }
 
 #wrapper {
-	border: 1px solid lime;
-	background: rgba(0, 0, 0, 0.8);
+	background: var(--backdrop);
 	align-items: center;
 	display: flex;
-	height: 100%;
 	justify-content: center;
 	position: relative;
+	height: 100%;
 	width: 100%;
 }
 
 #dialog {
-	border: 1px solid orange;
+	aspect-ratio: 1/1;
 	align-items: center;
-	background: transparent;
+	/* background: transparent; */
+	background: var(--color);
+	border-color: var(--border-color);
+	border-radius: 50%;
+	border-style: var(--border-style);
+	border-width: var(--border-width);
 	box-sizing: border-box;
-	color: var(--text-color);
+	color: var(--color);
 	display: flex;
-	font-size: var(--size);
+	font-size: calc(var(--size) * .07em);
 	justify-content: center;
+	margin: 0;
 	opacity: 0;
 	outline: unset;
 	padding: 0;
+	position: relative;
 	line-height: 0;
-	width: var(--size);
-	height: var(--size);
+	height: var(--height);
 	max-width: 100%;
 	max-height: 100%;
 	transition:
@@ -45,12 +55,125 @@
 }
 
 #dialog[open] {
-	animation: rotate;
-	animation-duration: var(--speed);
-	animation-iteration-count: infinite;
-	animation-timing-function: linear;
 	opacity: 1;
 }
+
+/**** Spin ****/
+
+	:host([type="spin"]) #dialog {}
+
+	:host([type="spin"]) #dialog[open] {
+		animation: rotate;
+		animation-duration: var(--speed);
+		animation-iteration-count: infinite;
+		animation-timing-function: linear;
+	}
+
+/**** Ring ****/
+
+	:host([type="ring"]) #dialog {
+		border-left-color: transparent;
+		border-bottom-color: transparent;
+		border-right-color: transparent;
+	}
+
+	:host([type="ring"]) #dialog[open] {
+		animation: rotate;
+		animation-duration: var(--speed);
+		animation-iteration-count: infinite;
+		animation-timing-function: linear;
+	}
+
+/**** Dual-Ring ****/
+
+	:host([type="dual-ring"]) #dialog {
+		border-left-color: transparent;
+		border-right-color: transparent;
+	}
+
+	:host([type="dual-ring"]) #dialog[open] {
+		animation: rotate;
+		animation-duration: var(--speed);
+		animation-iteration-count: infinite;
+		animation-timing-function: linear;
+	}
+
+	:host([type="dual-ring"]) #dialog::before {
+		content: "";
+		position: absolute;
+		width: 50%;
+		height: 50%;
+		border-width: var(--border-width);
+		border-style: var(--border-style);
+		border-color: var(--border-color);
+		border-radius: 50%;
+		border-bottom-color: transparent;
+		border-top-color: transparent;
+
+	}
+
+	:host([type="dual-ring"]) #dialog[open]::before {
+		animation: rotate;
+		animation-direction: reverse;
+		animation-duration: calc(var(--speed) / 2.5);
+		animation-iteration-count: infinite;
+		animation-timing-function: linear;
+	}
+
+/**** Pulse ****/
+
+	:host([type="pulse"]) #dialog {
+  overflow: hidden;
+  background-color: transparent;
+ 	background: radial-gradient(
+ 		circle,
+ 		rgb(from var(--border-color) r g b / 1.0) 0%,
+ 		rgb(from var(--border-color) r g b / 0.0) 10%,
+ 		rgb(from var(--border-color) r g b / 1.0) 100%);
+
+  background-position: center;
+  background-repeat: no-repeat;
+	filter: brightness(1.1);
+  animation: pulse var(--speed) infinite alternate ease-in;
+	}
+
+	:host([type="pulse"]) #dialog[open] {
+	}
+
+	:host([type="pulse"]) #dialog::before {
+		aspect-ratio: 1/1;
+		background: radial-gradient(
+			circle,
+			rgb(from var(--border-color) r g b / 0.1) 8%,
+			rgb(from var(--border-color) r g b / 0.5) 10%,
+			rgb(from var(--border-color) r g b / 0.0) 50%);
+
+  	background-position: center;
+  	background-repeat: no-repeat;
+		border-radius: 50%;
+		content: "";
+		position: absolute;
+		height: var(--height);
+		opacity: 1;
+  	animation:
+  		pulse
+  		var(--speed)
+  		ease-in-out
+  		calc(var(--speed) / 1.2)
+  		infinite
+  		alternate;
+	}
+
+/**** @ ****/
+
+	@keyframes pulse {
+  	0% {
+  		background-size: 100% 100%;
+  	}
+  	100% {
+  		background-size: 800% 800%;
+  	}
+	}
 
 @keyframes rotate {
 	from { transform: rotate(0deg) }
@@ -59,6 +182,7 @@
 
 @media (prefers-color-scheme: dark) {
 	:host {
-		--text-color: white;
+		--color: white;
 	}
 }
+

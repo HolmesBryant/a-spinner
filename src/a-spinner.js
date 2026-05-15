@@ -13,13 +13,13 @@ const abindUpdate = Symbol.for('abind.update');
 export default class ASpinner extends HTMLElement {
 	// --- Attributes ---
 
-	#active = true;
+	#active = false;
 
 	/**
-	 * bubbles, ring, dual-ring, pulse, bouncing-dots, newtons-cradle, warp 
+	 * spin, ring, dual-ring, pulse, bubbles, bouncing-dots, warp, newton-cradle
 	 * @type {string}
 	 */
-	#type = 'ring';
+	#type = 'spin';
 
 	// --- Private Properties ---
 
@@ -65,7 +65,7 @@ export default class ASpinner extends HTMLElement {
 				} else {
 					this._hide();
 				}
-			} 
+			}
 			globalThis[abindUpdate]?.(this, 'active', this.#active);
 			break;
 		case 'type':
@@ -80,6 +80,7 @@ export default class ASpinner extends HTMLElement {
 		this._slot = this.shadowRoot.getElementById('slot');
 		this._wrapper = this.shadowRoot.getElementById('wrapper');
 		if (this.#active) this._show();
+		if (!this.hasAttribute('type')) this.type = this.#type;
 	}
 
 	disconnectedCallback() {}
