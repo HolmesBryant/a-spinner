@@ -16,53 +16,67 @@
 	width: 100%;
 }
 
+#close {
+	background: transparent;
+	border: none;
+	color: silver;
+	cursor: pointer;
+	font-size: 35px;
+}
+
 #wrapper {
 	background: var(--backdrop);
-	align-items: center;
-	display: flex;
-	justify-content: center;
 	position: relative;
 	height: 100%;
 	width: 100%;
 }
 
-#dialog {
-	aspect-ratio: 1/1;
-	align-items: center;
-	/* background: transparent; */
-	background: var(--color);
+#icon {
 	border-color: var(--border-color);
 	border-radius: 50%;
 	border-style: var(--border-style);
 	border-width: var(--border-width);
 	box-sizing: border-box;
 	color: var(--color);
-	display: flex;
 	font-size: calc(var(--size) * .07em);
-	justify-content: center;
+	position: absolute;
+	transition: transform var(--speed);
+	left: 50%;
+	height: var(--height);
+	width: var(--height);
+	top: 50%;
+	transform: translate(-50%, -50%);
+}
+
+#dialog {
+	border: 1px solid orange;
+	align-items: flex-start;
+	background: transparent;
+	display: flex;
+	justify-content: flex-end;
 	margin: 0;
 	opacity: 0;
 	outline: unset;
 	padding: 0;
-	position: relative;
-	line-height: 0;
-	height: var(--height);
-	max-width: 100%;
-	max-height: 100%;
-	transition:
-		transform var(--speed),
-		opacity var(--speed)
+	width: 100%;
+	height: 100%;
+	z-index: 1000;
+	transition: opacity var(--speed);
 }
 
-#dialog[open] {
-	opacity: 1;
+#dialog::backdrop {
+	background: var(--backdrop);
+	opacity: 0;
+	transition: opacity var(--speed);
 }
+
+#dialog[open],
+#dialog[open]::backdrop
+{ opacity: 1; }
 
 /**** Spin ****/
 
-	:host([type="spin"]) #dialog {}
-
-	:host([type="spin"]) #dialog[open] {
+	:host([type="spin"]) #icon {
 		animation: rotate;
 		animation-duration: var(--speed);
 		animation-iteration-count: infinite;
@@ -71,13 +85,11 @@
 
 /**** Ring ****/
 
-	:host([type="ring"]) #dialog {
+	:host([type="ring"]) #icon {
+		/* border: 12px solid lime; */
 		border-left-color: transparent;
-		border-bottom-color: transparent;
+		/* border-bottom-color: transparent; */
 		border-right-color: transparent;
-	}
-
-	:host([type="ring"]) #dialog[open] {
 		animation: rotate;
 		animation-duration: var(--speed);
 		animation-iteration-count: infinite;
@@ -86,19 +98,16 @@
 
 /**** Dual-Ring ****/
 
-	:host([type="dual-ring"]) #dialog {
+	:host([type="dual-ring"]) #icon {
 		border-left-color: transparent;
 		border-right-color: transparent;
-	}
-
-	:host([type="dual-ring"]) #dialog[open] {
 		animation: rotate;
 		animation-duration: var(--speed);
 		animation-iteration-count: infinite;
 		animation-timing-function: linear;
 	}
 
-	:host([type="dual-ring"]) #dialog::before {
+	:host([type="dual-ring"]) #icon::before {
 		content: "";
 		position: absolute;
 		width: 50%;
@@ -109,10 +118,6 @@
 		border-radius: 50%;
 		border-bottom-color: transparent;
 		border-top-color: transparent;
-
-	}
-
-	:host([type="dual-ring"]) #dialog[open]::before {
 		animation: rotate;
 		animation-direction: reverse;
 		animation-duration: calc(var(--speed) / 2.5);
@@ -122,7 +127,7 @@
 
 /**** Pulse ****/
 
-	:host([type="pulse"]) #dialog {
+	:host([type="pulse"]) #icon {
   overflow: hidden;
   background-color: transparent;
  	background: radial-gradient(
@@ -137,10 +142,7 @@
   animation: pulse var(--speed) infinite alternate ease-in;
 	}
 
-	:host([type="pulse"]) #dialog[open] {
-	}
-
-	:host([type="pulse"]) #dialog::before {
+	:host([type="pulse"]) #icon::before {
 		aspect-ratio: 1/1;
 		background: radial-gradient(
 			circle,

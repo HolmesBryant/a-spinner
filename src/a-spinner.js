@@ -15,6 +15,8 @@ export default class ASpinner extends HTMLElement {
 
 	#active = false;
 
+	#modal = false;
+
 	/**
 	 * spin, ring, dual-ring, pulse, bubbles, bouncing-dots, warp, newton-cradle
 	 * @type {string}
@@ -23,8 +25,12 @@ export default class ASpinner extends HTMLElement {
 
 	// --- Private Properties ---
 
+	_abortController;
+	_button;
+	_connected = false;
 	_dialog;
 	_slot;
+	_types = ['spin', 'ring', 'dual-ring', 'pulse', 'bubbles', 'bouncing-dots', 'warp'];
 	_wrapper;
 
 	// --- Static Properties ---
@@ -34,7 +40,11 @@ export default class ASpinner extends HTMLElement {
 		this.template.innerHTML = `
 			<div id="wrapper">
 				<dialog id="dialog">
-					<slot id="slot">☯</slot>
+					<button id="close">&times;</button>
+
+					<div id="icon">
+						<slot id="slot">☯</slot>
+					</div>
 				</dialog>
 			</div>
 		`
@@ -42,6 +52,7 @@ export default class ASpinner extends HTMLElement {
 
 	static observedAttributes = [
 		'active',
+		'modal',
 		'type'
 	];
 
@@ -59,41 +70,66 @@ export default class ASpinner extends HTMLElement {
 		switch (attr) {
 		case 'active':
 			this.#active = this.hasAttribute('active');
-			if (this._connected) {
-				if (this.#active) {
-					this._show();
-				} else {
-					this._hide();
-				}
+			if (!this._connected) return;
+			this._toggleActive(this.#active);
+			globalThis[abindUpdate]?.(this, attr, this.#active);
+			break;
+		case 'modal':
+			this.#modal = this.hasAttribute('modal');
+			if (this.#active) {
+				this._dialog.close();
+				this._toggleActive(true);
 			}
-			globalThis[abindUpdate]?.(this, 'active', this.#active);
+			globalThis[abindUpdate]?.(this, attr, this.#active);
 			break;
 		case 'type':
 			this.#type = newval;
-			globalThis[abindUpdate]?.(this, 'type', this.#type);
+			globalThis[abindUpdate]?.(this, attr, this.#type);
 			break;
 		}
 	}
 
 	connectedCallback() {
+		this._abortController = new AbortController();
 		this._dialog = this.shadowRoot.getElementById('dialog');
 		this._slot = this.shadowRoot.getElementById('slot');
 		this._wrapper = this.shadowRoot.getElementById('wrapper');
-		if (this.#active) this._show();
+		this._button = this.shadowRoot.getElementById('close');
+		this._connected = true;
+
+		this._button.addEventListener('pointerdown', () => {
+			this.active = false;
+		}, { signal:this._abortController.signal });
+		if (this.#active) this._toggleActive(true);
 		if (!this.hasAttribute('type')) this.type = this.#type;
 	}
 
-	disconnectedCallback() {}
+	disconnectedCallback() {
+		if (this._abortController) {
+			this._abortController.abort();
+			this._abortController = null;
+		}
+	}
 
 	// --- Private ---
 
-	_show() {
-		this._dialog.show();
+	async _toggleActive(active) {
+		active = active ?? !this.#active;
+		if (active && this.#modal) {
+			this._dialog.showModal();
+		} else if (active) {
+			this._dialog.show();
+		} else {
+			this._dialog.addEventListener('transitionend', event => {
+				this._dialog.close();
+				this._dialog.removeAttribute('style');
+			}, { once:true });
+
+			this._dialog.style.opacity = 0;
+		}
 	}
 
-	_hide() {
-		this._dialog.close();
-	}
+	// --- Public ---
 
 	// --- Getters / Setters ---
 
@@ -101,6 +137,12 @@ export default class ASpinner extends HTMLElement {
 	set active(value) {
 		value = value != null && value !== false;
 		this.toggleAttribute('active', value);
+	}
+
+	get modal() { return this.#modal }
+	set modal(value) {
+		value = value != null && value !== false;
+		this.toggleAttribute('modal', value);
 	}
 
 	get type() { return this.#type }
