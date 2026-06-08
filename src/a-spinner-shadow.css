@@ -2,14 +2,15 @@
 
 :host {
 	--backdrop: rgba(0, 0, 0, 0.8);
-	--border-style: solid;
-	--border-width: 0px;
-	--size: 50;
-	--speed: 1.5s;
-	--color: black;
 	--border-color: dodgerblue;
+	--border-style: solid;
+	--border-width: calc(var(--border-w) * 1px);
+	--scale: 50;
+	--speed: 1.5s;
+	--text-color: black;
 
-	--height: calc(var(--size) * 1px);
+	--size: calc(var(--scale) * 1px);
+	--font-size: calc(var(--scale) * .075em);;
 
 	display: inline-block;
 	height: 100%;
@@ -37,13 +38,13 @@
 	border-style: var(--border-style);
 	border-width: var(--border-width);
 	box-sizing: border-box;
-	color: var(--color);
-	font-size: calc(var(--size) * .07em);
+	color: var(--text-color);
+	font-size: var(--font-size);
 	position: absolute;
 	transition: transform var(--speed);
 	left: 50%;
-	height: var(--height);
-	width: var(--height);
+	height: var(--size);
+	width: var(--size);
 	top: 50%;
 	transform: translate(-50%, -50%);
 }
@@ -73,6 +74,11 @@
 #dialog[open],
 #dialog[open]::backdrop
 { opacity: 1; }
+
+#dialog.fade,
+#dialog.fade::backdrop {
+	opacity: 0;
+}
 
 /**** Spin ****/
 
@@ -155,7 +161,7 @@
 		border-radius: 50%;
 		content: "";
 		position: absolute;
-		height: var(--height);
+		height: var(--size);
 		opacity: 1;
   	animation:
   		pulse
@@ -184,7 +190,7 @@
 
 @media (prefers-color-scheme: dark) {
 	:host {
-		--color: white;
+		--text-color: white;
 	}
 }
 

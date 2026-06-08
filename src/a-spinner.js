@@ -122,10 +122,12 @@ export default class ASpinner extends HTMLElement {
 		} else {
 			this._dialog.addEventListener('transitionend', event => {
 				this._dialog.close();
-				this._dialog.removeAttribute('style');
+				// this._dialog.removeAttribute('style');
+				this._dialog.classList.remove('fade');
 			}, { once:true });
 
-			this._dialog.style.opacity = 0;
+			// this._dialog.style.opacity = 0;
+			this._dialog.classList.add('fade');
 		}
 	}
 

@@ -19,6 +19,9 @@
   <link rel="stylesheet" href="extra/a-color.css">
 
 	<style>
+		#demo-icon {
+			line-height: .78;
+		}
 	</style>
 
 </head>
@@ -111,13 +114,26 @@
 							<input type="number" id="demo-css-speed">
 						</div>
 					</a-menu>
+
+					<!-- Icons -->
+					<a-menu group="demo">
+						<b slot="label">Icons</b>
+
+						<div class="flex space-between">
+							<label for="demo-icon-yinyang">
+								☯
+							</label>
+
+							<input type="radio" name="demo-icon" id="demo-icon-yinyang" value="yinyang">
+						</div>
+					</a-menu>
 				</a-bindgroup>
 		</div>
 
 		<!-- Demo -->
 		<div id="demo" class="flex2 flex center">
 			<a-spinner id="demo-spinner" active>
-			<span>☯</span>
+			<span id="demo-icon">☯</span>
 		</a-spinner>
 		</div>
 	</section>
