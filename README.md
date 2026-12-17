@@ -1,21 +1,27 @@
 # A-Spinner
 
-`<a-spinner>` is a customizable, standalone Custom Element for adding loading spinners to a page. It provides **7 built-in spinner styles**, **modal and non-modal display modes**, **slotted custom icon support**, and **CSS custom property theming** .
+`<a-spinner>` is a customizable, standalone Custom Element for adding loading spinners to a page. It provides 7 built-in spinner styles, modal and non-modal display modes, slotted custom icon support, and CSS custom property theming.
 
 Demo: [https://holmesbryant.github.io/a-spinner/](https://holmesbryant.github.io/a-spinner/)
 
 ---
 
-## Why Use A-Spinner?
+## Features
 
-- **Zero Dependencies:** Pure native JavaScript (`HTMLElement`) and Constructable Stylesheets—no frameworks or external icon libraries needed.
+- **Zero Dependencies:** Pure native JavaScript, no frameworks or external icon libraries needed.
+
 - **7 Built-In Animations:** Choose from `ring`, `spin`, `dual-ring`, `pulse`, `dots`, `bars`, or `warp` out of the box.
+
 - **Native `<dialog>` Modal & Inline Support:**
   - In **non-modal mode** (default), it renders cleanly inline inside its container.
   - In **modal mode** (`modal`), it automatically promotes to the browser's top layer via `showModal()` with a configurable backdrop, `Esc`-key dismissal, and a built-in close button.
-- **Slotted Icons & Content:** Drop in any emoji, SVG, image, or text as a child element and `<a-spinner>` automatically detects and centers it.
+
+- **Slotted Icons & Content:** Drop in any emoji, SVG, image, text or unicode symbol as a child element and `<a-spinner>` automatically detects and centers it.
+
 - **Easy Theming:** Configure size, speed, colors, border width, border style, backdrop, and fade timing using CSS custom properties or `::part()` selectors.
+
 - **Accessible by Default:** Includes `role="status"`, `aria-live="polite"`, labeled `<dialog>` and close button controls, keyboard focus styles, and automatic `prefers-reduced-motion` support.
+
 - **Smooth Transitions:** Uses modern CSS `@starting-style` and `allow-discrete` transitions for smooth fade-in and fade-out animations.
 
 ---
