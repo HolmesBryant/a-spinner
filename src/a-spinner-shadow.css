@@ -2,195 +2,444 @@
 
 :host {
 	--backdrop: rgba(0, 0, 0, 0.8);
-	--border-color: dodgerblue;
+	--accent-color: dodgerblue;
 	--border-style: solid;
-	--border-width: calc(var(--border-w) * 1px);
-	--scale: 50;
-	--speed: 1.5s;
-	--text-color: black;
+	--border-width: 4;
+	--size: 50;
+	--speed: 1s;
+	--fade-speed: .5s;
 
-	--size: calc(var(--scale) * 1px);
-	--font-size: calc(var(--scale) * .075em);;
-
+	--bdr-width: calc(var(--border-width) * 1px);
+	--scale: calc(var(--size) * 1px);
+	--font-size: calc(var(--scale));
 	display: inline-block;
-	height: 100%;
-	width: 100%;
 }
 
 #close {
+	display: none;
 	background: transparent;
 	border: none;
 	color: silver;
 	cursor: pointer;
-	font-size: 35px;
+	font-size: 45px;
+	line-height: 1;
+	padding: 0.25em;
+	position: fixed;
+	top: 0;
+	right: 0;
+	z-index: 1;
 }
 
-#wrapper {
-	background: var(--backdrop);
+:host([modal]) #close {
+	display: block;
+}
+
+#close:hover,
+#close:active,
+#close:focus-visible {
+	color: var(--accent-color);
+}
+
+#close:focus-visible {
+	outline: 2px solid var(--accent-color);
+	outline-offset: 2px;
+}
+
+#spinner {
+	border-color: var(--accent-color);
+	border-radius: 50%;
+	border-style: var(--border-style);
+	border-width: var(--bdr-width);
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: var(--font-size);
+	height: var(--scale);
 	position: relative;
-	height: 100%;
-	width: 100%;
+	width: var(--scale);
 }
 
 #icon {
-	border-color: var(--border-color);
-	border-radius: 50%;
-	border-style: var(--border-style);
-	border-width: var(--border-width);
-	box-sizing: border-box;
-	color: var(--text-color);
-	font-size: var(--font-size);
+	display: none;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+	position: relative;
+	z-index: 1;
+}
+
+#icon.has-icon {
+	display: inline-flex;
+}
+
+#fx {
+	display: none;
+	inset: 0;
+	pointer-events: none;
 	position: absolute;
-	transition: transform var(--speed);
-	left: 50%;
-	height: var(--size);
-	width: var(--size);
-	top: 50%;
-	transform: translate(-50%, -50%);
 }
 
-#dialog {
-	border: 1px solid orange;
-	align-items: flex-start;
+#wrapper {
+	height: var(--scale);
+	position: relative;
+	width: var(--scale);
+}
+
+dialog {
 	background: transparent;
-	display: flex;
-	justify-content: flex-end;
-	margin: 0;
+	border: none;
+	margin: auto;
 	opacity: 0;
-	outline: unset;
+	outline: none;
+	overflow: visible;
 	padding: 0;
-	width: 100%;
-	height: 100%;
-	z-index: 1000;
-	transition: opacity var(--speed);
+	transition:
+		opacity var(--fade-speed) ease-out,
+		overlay var(--fade-speed) ease-out allow-discrete,
+		display var(--fade-speed) ease-out allow-discrete;
 }
 
-#dialog::backdrop {
-	background: var(--backdrop);
-	opacity: 0;
-	transition: opacity var(--speed);
+dialog::backdrop {
+	background-color: rgb(0 0 0 / 0);
+	transition:
+		background-color var(--fade-speed) ease-out,
+		overlay var(--fade-speed) ease-out allow-discrete,
+		display var(--fade-speed) ease-out allow-discrete;
 }
 
-#dialog[open],
-#dialog[open]::backdrop
-{ opacity: 1; }
+dialog[open] { opacity: 1; }
+dialog[open]::backdrop { background-color: var(--backdrop); }
 
-#dialog.fade,
-#dialog.fade::backdrop {
-	opacity: 0;
+@starting-style {
+	dialog[open] { opacity: 0; }
+	dialog[open]::backdrop { background-color: rgb(0 0 0 / 0); }
+}
+
+/**** Slotted Icon ****/
+
+:host([active][type]:not([type="spin"])) #icon.has-icon {
+	animation: rotate var(--speed) linear infinite;
 }
 
 /**** Spin ****/
 
-	:host([type="spin"]) #icon {
-		animation: rotate;
-		animation-duration: var(--speed);
-		animation-iteration-count: infinite;
-		animation-timing-function: linear;
-	}
+:host([active][type="spin"]) #spinner,
+:host([active]:not([type])) #spinner {
+	animation: rotate var(--speed) linear infinite;
+}
 
 /**** Ring ****/
 
-	:host([type="ring"]) #icon {
-		/* border: 12px solid lime; */
-		border-left-color: transparent;
-		/* border-bottom-color: transparent; */
-		border-right-color: transparent;
-		animation: rotate;
-		animation-duration: var(--speed);
-		animation-iteration-count: infinite;
-		animation-timing-function: linear;
-	}
+:host([type="ring"]) #spinner {
+	border-color: transparent;
+}
 
-/**** Dual-Ring ****/
+:host([type="ring"]) #spinner::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	border-radius: 50%;
+	border-style: var(--border-style);
+	border-width: max(var(--bdr-width), calc(var(--scale) * 0.08));
+	border-color: color-mix(in srgb, var(--accent-color) 20%, transparent);
+	border-top-color: var(--accent-color);
+}
 
-	:host([type="dual-ring"]) #icon {
-		border-left-color: transparent;
-		border-right-color: transparent;
-		animation: rotate;
-		animation-duration: var(--speed);
-		animation-iteration-count: infinite;
-		animation-timing-function: linear;
-	}
+:host([active][type="ring"]) #spinner::before {
+	animation: rotate var(--speed) linear infinite;
+}
 
-	:host([type="dual-ring"]) #icon::before {
-		content: "";
-		position: absolute;
-		width: 50%;
-		height: 50%;
-		border-width: var(--border-width);
-		border-style: var(--border-style);
-		border-color: var(--border-color);
-		border-radius: 50%;
-		border-bottom-color: transparent;
-		border-top-color: transparent;
-		animation: rotate;
-		animation-direction: reverse;
-		animation-duration: calc(var(--speed) / 2.5);
-		animation-iteration-count: infinite;
-		animation-timing-function: linear;
-	}
+/**** Dual Ring ****/
+
+:host([type="dual-ring"]) #spinner {
+	border-color: transparent;
+}
+
+:host([type="dual-ring"]) #spinner::before,
+:host([type="dual-ring"]) #spinner::after {
+	content: "";
+	position: absolute;
+	box-sizing: border-box;
+	border-radius: 50%;
+	border-style: var(--border-style);
+	border-width: max(var(--bdr-width), calc(var(--scale) * 0.07));
+	border-color: transparent;
+}
+
+:host([type="dual-ring"]) #spinner::before {
+	inset: 0;
+	border-top-color: var(--accent-color);
+	border-bottom-color: var(--accent-color);
+}
+
+:host([type="dual-ring"]) #spinner::after {
+	inset: 18%;
+	border-left-color: var(--accent-color);
+	border-right-color: var(--accent-color);
+}
+
+:host([active][type="dual-ring"]) #spinner::before {
+	animation: rotate var(--speed) linear infinite;
+}
+
+:host([active][type="dual-ring"]) #spinner::after {
+	animation: rotate-reverse var(--speed) linear infinite;
+}
 
 /**** Pulse ****/
 
-	:host([type="pulse"]) #icon {
-  overflow: hidden;
-  background-color: transparent;
- 	background: radial-gradient(
- 		circle,
- 		rgb(from var(--border-color) r g b / 1.0) 0%,
- 		rgb(from var(--border-color) r g b / 0.0) 10%,
- 		rgb(from var(--border-color) r g b / 1.0) 100%);
+:host([type="pulse"]) #spinner {
+	border-color: transparent;
+}
 
-  background-position: center;
-  background-repeat: no-repeat;
-	filter: brightness(1.1);
-  animation: pulse var(--speed) infinite alternate ease-in;
+:host([type="pulse"]) #spinner::before,
+:host([type="pulse"]) #spinner::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	border-radius: 50%;
+	background-color: var(--accent-color);
+	opacity: 0;
+	transform: scale(0);
+}
+
+:host([active][type="pulse"]) #spinner::before,
+:host([active][type="pulse"]) #spinner::after {
+	animation: pulse var(--speed) cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+:host([active][type="pulse"]) #spinner::after {
+	animation-delay: calc(var(--speed) * -0.5);
+}
+
+/**** Dots ****/
+
+:host([type="dots"]) #spinner {
+	border-color: transparent;
+}
+
+:host([type="dots"]) #fx {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: calc(var(--scale) * 0.12);
+}
+
+:host([type="dots"]) .shape {
+	width: calc(var(--scale) * 0.22);
+	height: calc(var(--scale) * 0.22);
+	border-radius: 50%;
+	background-color: var(--accent-color);
+	transform: scale(0.3);
+	opacity: 0.35;
+}
+
+:host([type="dots"]) .shape:nth-child(n+4) {
+	display: none;
+}
+
+:host([active][type="dots"]) .shape {
+	animation: dot-bounce var(--speed) ease-in-out infinite both;
+}
+
+:host([active][type="dots"]) .shape:nth-child(1) { animation-delay: calc(var(--speed) * -0.32); }
+:host([active][type="dots"]) .shape:nth-child(2) { animation-delay: calc(var(--speed) * -0.16); }
+:host([active][type="dots"]) .shape:nth-child(3) { animation-delay: 0s; }
+
+/**** Bars ****/
+
+:host([type="bars"]) #spinner {
+	border-color: transparent;
+}
+
+:host([type="bars"]) #fx {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: calc(var(--scale) * 0.1);
+}
+
+:host([type="bars"]) .shape {
+	width: calc(var(--scale) * 0.12);
+	height: calc(var(--scale) * 0.7);
+	border-radius: calc(var(--scale) * 0.06);
+	background-color: var(--accent-color);
+	transform: scaleY(0.35);
+	opacity: 0.45;
+}
+
+:host([type="bars"]) .shape:nth-child(n+5) {
+	display: none;
+}
+
+:host([active][type="bars"]) .shape {
+	animation: bar-wave var(--speed) ease-in-out infinite;
+}
+
+:host([active][type="bars"]) .shape:nth-child(1) { animation-delay: calc(var(--speed) * -0.45); }
+:host([active][type="bars"]) .shape:nth-child(2) { animation-delay: calc(var(--speed) * -0.30); }
+:host([active][type="bars"]) .shape:nth-child(3) { animation-delay: calc(var(--speed) * -0.15); }
+:host([active][type="bars"]) .shape:nth-child(4) { animation-delay: 0s; }
+
+/**** Warp ****/
+
+:host([type="warp"]) #spinner {
+	border-color: transparent;
+}
+
+:host([type="warp"]) #spinner::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	-webkit-mask-image: radial-gradient(circle, transparent 10%, black 45%, black 75%, transparent 100%);
+	mask-image: radial-gradient(circle, transparent 10%, black 45%, black 75%, transparent 100%);
+	opacity: 0.85;
+}
+
+:host([type="warp"]) #spinner::after {
+	content: "";
+	position: absolute;
+	inset: 28%;
+	border-radius: 50%;
+	background: radial-gradient(
+		circle,
+		color-mix(in srgb, var(--accent-color) 70%, white) 0%,
+		color-mix(in srgb, var(--accent-color) 25%, transparent) 45%,
+		transparent 70%
+	);
+	opacity: 0.6;
+}
+
+:host([type="warp"]) #fx {
+	display: block;
+	border-radius: 50%;
+	overflow: hidden;
+}
+
+:host([type="warp"]) .shape {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	border-radius: 50%;
+	border-style: var(--border-style);
+	border-width: max(var(--bdr-width), calc(var(--scale) * 0.05));
+	border-color: color-mix(in srgb, var(--accent-color) 18%, transparent);
+	border-top-color: var(--accent-color);
+	border-left-color: color-mix(in srgb, var(--accent-color) 65%, transparent);
+	opacity: 0;
+	transform: scale(0.05);
+}
+
+:host([active][type="warp"]) #spinner::before {
+	animation: rotate var(--speed) linear infinite;
+}
+
+:host([active][type="warp"]) #spinner::after {
+	animation: warp-core calc(var(--speed) * 0.8) ease-in-out infinite alternate;
+}
+
+:host([active][type="warp"]) .shape {
+	animation: warp-tunnel var(--speed) cubic-bezier(0.55, 0.05, 0.85, 0.35) infinite;
+}
+
+:host([active][type="warp"]) .shape:nth-child(1) { animation-delay: 0s; }
+:host([active][type="warp"]) .shape:nth-child(2) { animation-delay: calc(var(--speed) * -0.1667); }
+:host([active][type="warp"]) .shape:nth-child(3) { animation-delay: calc(var(--speed) * -0.3333); }
+:host([active][type="warp"]) .shape:nth-child(4) { animation-delay: calc(var(--speed) * -0.5); }
+:host([active][type="warp"]) .shape:nth-child(5) { animation-delay: calc(var(--speed) * -0.6667); }
+:host([active][type="warp"]) .shape:nth-child(6) { animation-delay: calc(var(--speed) * -0.8333); }
+
+/**** Reduced Motion & Keyframes ****/
+
+@media (prefers-reduced-motion: reduce) {
+	:host([active][type]:not([type="spin"])) #icon.has-icon,
+	:host([active][type="spin"]) #spinner,
+	:host([active]:not([type])) #spinner,
+	:host([active][type="ring"]) #spinner::before,
+	:host([active][type="dual-ring"]) #spinner::before,
+	:host([active][type="dual-ring"]) #spinner::after,
+	:host([active][type="pulse"]) #spinner::before,
+	:host([active][type="pulse"]) #spinner::after,
+	:host([active][type="dots"]) .shape,
+	:host([active][type="bars"]) .shape,
+	:host([active][type="warp"]) #spinner::before,
+	:host([active][type="warp"]) #spinner::after,
+	:host([active][type="warp"]) .shape {
+		animation-duration: calc(var(--speed) * 4);
 	}
-
-	:host([type="pulse"]) #icon::before {
-		aspect-ratio: 1/1;
-		background: radial-gradient(
-			circle,
-			rgb(from var(--border-color) r g b / 0.1) 8%,
-			rgb(from var(--border-color) r g b / 0.5) 10%,
-			rgb(from var(--border-color) r g b / 0.0) 50%);
-
-  	background-position: center;
-  	background-repeat: no-repeat;
-		border-radius: 50%;
-		content: "";
-		position: absolute;
-		height: var(--size);
-		opacity: 1;
-  	animation:
-  		pulse
-  		var(--speed)
-  		ease-in-out
-  		calc(var(--speed) / 1.2)
-  		infinite
-  		alternate;
-	}
-
-/**** @ ****/
-
-	@keyframes pulse {
-  	0% {
-  		background-size: 100% 100%;
-  	}
-  	100% {
-  		background-size: 800% 800%;
-  	}
-	}
+}
 
 @keyframes rotate {
-	from { transform: rotate(0deg) }
-	to { transform: rotate(360deg) }
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
 }
 
-@media (prefers-color-scheme: dark) {
-	:host {
-		--text-color: white;
+@keyframes rotate-reverse {
+	from { transform: rotate(360deg); }
+	to { transform: rotate(0deg); }
+}
+
+@keyframes pulse {
+	0% {
+		transform: scale(0);
+		opacity: 0.9;
+	}
+	100% {
+		transform: scale(1);
+		opacity: 0;
 	}
 }
 
+@keyframes dot-bounce {
+	0%, 80%, 100% {
+		transform: scale(0.3);
+		opacity: 0.35;
+	}
+	40% {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+@keyframes bar-wave {
+	0%, 100% {
+		transform: scaleY(0.35);
+		opacity: 0.45;
+	}
+	50% {
+		transform: scaleY(1);
+		opacity: 1;
+	}
+}
+
+@keyframes warp-core {
+	from {
+		transform: scale(0.8);
+		opacity: 0.45;
+	}
+	to {
+		transform: scale(1.15);
+		opacity: 0.85;
+	}
+}
+
+@keyframes warp-tunnel {
+	0% {
+		transform: rotate(0deg) scale(0.05);
+		opacity: 0;
+	}
+	20% {
+		opacity: 0.85;
+	}
+	75% {
+		opacity: 1;
+	}
+	100% {
+		transform: rotate(240deg) scale(1.25);
+		opacity: 0;
+	}
+}

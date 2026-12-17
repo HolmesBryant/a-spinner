@@ -1,0 +1,17 @@
+a-spinner {
+	/* --backdrop: rgba(0, 0, 0, 0.8); */
+	/* --accent-color: dodgerblue; */
+	/* --border-style: solid; */
+	/* --border-width: 4 */
+	/* --size: 50; */
+	/* --speed: 1.5s; */
+	/* --fade-speed: .5s; */
+}
+
+a-spinner[active] {}
+a-spinner::part(dialog) {}
+a-spinner::part(dialog open) {}
+a-spinner::part(close-button) {}
+a-spinner::part(close-button open) {}
+a-spinner::part(close-button modal) { display: block; }
+a-spinner::part(spinner) {}

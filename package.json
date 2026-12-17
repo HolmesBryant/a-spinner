@@ -1,9 +1,9 @@
 {
   "name": "a-spinner",
-  "description": "Custom element that displays a variety of spinners.",
-  "version": "1.0.0",
+  "description": "A customizable, standalone Web Component for adding loading spinners to a page.",
+  "version": "1.0",
   "license": "GPL-3.0-or-later",
-  "author": "Holmes Bryant <webmaastaa@gmail.com>",
+  "author": "Holmes Bryant <https://github.com/HolmesBryant>",
   "homepage": "https://github.com/HolmesBryant/a-spinner",
   "type": "module",
   "main": "./dist/a-spinner.min.js",

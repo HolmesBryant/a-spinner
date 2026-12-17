@@ -7,21 +7,66 @@
 
 	<script type="module" src="src/a-spinner.js"></script>
 
-	<script type="module" src="extra/a-bind.min.js"></script>
-	<script type="module" src="extra/a-menu.min.js"></script>
+	<!-- <script type="module" src="extra/a-bind.min.js"></script> -->
 	<script type="module" src="extra/a-color.min.js"></script>
-	<script type="module" src="extra/a-markdown.min.js"></script>
 	<script type="module" src="extra/a-code.min.js"></script>
+	<script type="module">
+		import ABind, { loader, scheduler } from './extra/a-bind.min.js';
+
+		const spinner = document.getElementById('demo-spinner');
+		const icon = document.getElementById('demo-icon');
+
+		const demoCode = {
+			get markup() {
+				const attrs = [];
+				if (spinner.active) attrs.push('active');
+				if (spinner.modal) attrs.push('modal');
+				if (spinner.type) attrs.push(`type="${spinner.type}"`);
+
+				// Collect inline CSS variables applied by #demo-menu Theme controls
+				const cssVars = [];
+				for (const prop of spinner.style) {
+					if (prop.startsWith('--')) {
+						const val = spinner.style.getPropertyValue(prop).trim();
+						if (val !== '') cssVars.push(`${prop}: ${val}`);
+					}
+				}
+				if (cssVars.length > 0) {
+					attrs.push(`style="${cssVars.join('; ')};"`);
+				}
+
+				const iconText = icon.textContent.trim();
+				let iconMarkup = '';
+				if (iconText) {
+					const opacity = icon.style.opacity;
+					iconMarkup = opacity && opacity !== '1'
+						? `<span style="opacity: ${opacity}">${iconText}</span>`
+						: iconText;
+				}
+
+				const openTag = attrs.length ? `<a-spinner ${attrs.join(' ')}>` : '<a-spinner>';
+				return `${openTag}${iconMarkup}</a-spinner>`;
+			},
+
+			refresh() {
+				// Defer 1 animation frame so #demo-menu's <a-bind> controls finish updating #demo-spinner/#demo-icon first
+				scheduler.defer(this, null, () => {
+					ABind.update(this, 'markup', this.markup);
+				});
+			}
+		};
+
+		// Register the model so all <a-bind model="demoCode"> elements resolve it
+		loader.define('demoCode', demoCode);
+	</script>
 
 	<link rel="stylesheet" href="extra/styles.css">
-  <link rel="stylesheet" href="extra/a-markdown.css">
-  <link rel="stylesheet" href="extra/a-menu.css">
   <link rel="stylesheet" href="extra/a-color.css">
+  <link rel="stylesheet" href="dist/a-spinner.css">
 
 	<style>
-		#demo-icon {
-			line-height: .78;
-		}
+		a-bind, a-bindgroup, a-repeat { display: contents; }
+		.spinner-icon { color: var(--text-color); }
 	</style>
 
 </head>
@@ -29,116 +74,181 @@
 	<header>
 		<h1>a-spinner custom element</h1>
 		<strong>Description</strong>
-		<p><a href="" target="_blank">Demo</a></p>
+		<p>
+			(<a href="https://github.com/HolmesBryant/a-spinner" target="_blank">Repo</a> | <a href="tests/index.html" target="_blank">Tests</a>)
+		</p>
 	</header>
 
-	<details>
-		<summary>README</summary>
-		<!-- <a-markdown file="README.md"></a-markdown> -->
-	</details>
-
-	<section id="demonstration" class="flex stretch">
+	<section class="flex stretch">
 		<!-- Menu -->
-		<div id="config" class="flex1">
+		<div id="demo-menu" class="flex240">
 			<a-bindgroup model="dom:#demo-spinner">
-				<a-menu type="mobile" open show-icon="">
-					<!-- Attrs -->
-						<a-menu group="demo" open>
-							<b slot="label">Attributes</b>
-
-							<div class="flex space-between">
-								<label for="demo-active">active</label>
+				<details open name="demo-menu" class="smooth">
+				<summary>Attributes</summary>
+					<div>
+						<div class="flex column start">
+							<label class="flex">
 								<a-bind prop="active" elem-prop="checked">
 									<input type="checkbox" id="demo-active">
 								</a-bind>
-							</div>
+								<span>active</span>
+							</label>
 
-							<div class="flex space-between">
-								<label for="demo-modal">modal</label>
+							<label class="flex">
 								<a-bind prop="modal" elem-prop="checked">
-									<input id="demo-modal" type="checkbox">
+									<input type="checkbox" id="demo-modal">
 								</a-bind>
-							</div>
+								<span>modal</span>
+							</label>
 
-							<div class="flex space-btween">
-								<label for="demo-type">type</label>
+							<label class="flex space-between">
+								<span>type</span>
 								<a-bind prop="type">
-									<select id="demo-type">
+									<select id="demo-type" style="min-width:reset">
 										<option>spin</option>
 										<option>ring</option>
 										<option>dual-ring</option>
 										<option>pulse</option>
-										<option>bubbles</option>
-										<option>bouncing-dots</option>
+										<option>dots</option>
+										<option>bars</option>
 										<option>warp</option>
-										<option>newton-cradle</option>
 									</select>
 								</a-bind>
-							</div>
-						</a-menu>
-
-					<!-- Theme -->
-					<a-menu group="demo">
-						<b slot="label">Theme</b>
-
-						<div class="flex column">
-							<label for="demo-css-backdrop">
-								--backdrop
 							</label>
-							<a-color id="demo-css-backdrop"></a-color>
 						</div>
+					</div>
+				</details>
 
-						<div class="flex column">
-							<label for="demo-css-color">
-								--color
-							</label>
-							<a-color id="demo-css-color"></a-color>
-						</div>
-					</a-menu>
-
-					<!-- CSS Vars -->
-					<a-menu group="demo">
-						<b slot="label">CSS Vars</b>
-
-						<div class="flex column">
-							<label for="demo-css-size">
-								--size
-							</label>
-							<input type="number" id="demo-css-size">
-						</div>
-
-						<div class="flex column">
-							<label for="demo-css-speed">
-								--speed
-							</label>
-							<input type="number" id="demo-css-speed">
-						</div>
-					</a-menu>
-
-					<!-- Icons -->
-					<a-menu group="demo">
-						<b slot="label">Icons</b>
-
-						<div class="flex space-between">
-							<label for="demo-icon-yinyang">
-								☯
+				<details name="demo-menu" class="smooth">
+				<summary>Theme</summary>
+					<div>
+						<div class="flex column stretch gap4">
+							<label class="flex gap2">
+								<a-bind prop="--accent-color">
+									<a-color></a-color>
+								</a-bind>
+								<span>--accent-color</span>
 							</label>
 
-							<input type="radio" name="demo-icon" id="demo-icon-yinyang" value="yinyang">
+							<label class="flex gap2">
+
+								<a-bind prop="--border-style">
+									<select id="demo-border-style">
+										<option>none</option>
+										<option>dotted</option>
+										<option>dashed</option>
+										<option>solid</option>
+										<option>double</option>
+										<option>groove</option>
+										<option>ridge</option>
+										<option>inset</option>
+										<option>outset</option>
+									</select>
+								</a-bind>
+
+								<span>--border-style</span>
+							</label>
+
+							<label class="flex gap2">
+								<a-bind prop="--border-width">
+									<input type="number" min="0" max="50" id="demo-border-width"  class="width75">
+								</a-bind>
+								<span>--border-width</span>
+							</label>
+
+							<label class="flex gap2">
+								<a-bind prop="--size">
+									<input type="number" id="demo-size" min="0" step="1" class="width75">
+								</a-bind>
+								<span>--size</span>
+							</label>
+
+							<label class="flex gap2">
+								<a-bind prop="--speed">
+									<input id="demo-speed" class="width75">
+								</a-bind>
+								<span>--speed</span>
+							</label>
+
+							<label class="flex gap2">
+								<a-bind prop="--fade-speed">
+									<input id="demo-fade-speed" class="width75">
+								</a-bind>
+								<span>--fade-speed</span>
+							</label>
 						</div>
-					</a-menu>
-				</a-bindgroup>
+					</div>
+				</details>
+			</a-bindgroup>
+
+			<details name="demo-menu" class="smooth">
+			<summary>Icon</summary>
+				<div>
+					<a-bindgroup model="dom:#demo-icon">
+						<fieldset class="flex space-evenly">
+							<label class="flex column gap2">
+								<span>none</span>
+								<a-bind prop="textContent">
+									<input type="radio" name="demo-icon" value="">
+								</a-bind>
+							</label>
+
+							<label class="flex column gap2">
+								<span style="font-size:var(--min)">☯</span>
+								<a-bind prop="textContent">
+									<input type="radio" name="demo-icon" value="☯" aria-label="yinyang symbol">
+								</a-bind>
+							</label>
+
+							<label class="flex column gap2">
+								<span style="font-size:var(--min)">❃</span>
+								<a-bind prop="textContent">
+									<input type="radio" name="demo-icon" value="❃" aria-label="pinwheel">
+								</a-bind>
+							</label>
+
+							<label class="flex column gap2">
+								<span style="font-size:var(--min)">✺</span>
+								<a-bind prop="textContent">
+									<input type="radio" name="demo-icon" value="✺" arial-label="starburst">
+								</a-bind>
+							</label>
+						</fieldset>
+
+						<label class="flex column stretch gap0">
+							<span>
+								opacity
+								(
+									<a-bind pull prop="style.opacity" elem-prop="textContent">
+										<span></span>
+									</a-bind>
+								)
+							</span>
+
+							<a-bind push prop="style.opacity">
+								<input type="range" min="0" max="1" step="0.1" id="demo-icon-opacity">
+							</a-bind>
+						</label>
+					</a-bindgroup>
+				</div>
+			</details>
 		</div>
 
 		<!-- Demo -->
 		<div id="demo" class="flex2 flex center">
-			<a-spinner id="demo-spinner" active>
-			<span id="demo-icon">☯</span>
-		</a-spinner>
+			<a-spinner active id="demo-spinner">
+				<span id="demo-icon" class="spinner-icon"></span>
+			</a-spinner>
 		</div>
+
+		<a-bind model="demoCode" target="#demo-menu" event="input" func="refresh" push></a-bind>
+		<a-bind model="demoCode" target="#demo-menu" event="change" func="refresh" push></a-bind>
 	</section>
 
-	<section id="examples">
+	<section>
+		<a-bind model="demoCode" prop="markup" elem-prop="textContent" pull>
+			<a-code highlight class="flex center" id="demo-code">...</a-code>
+		</a-bind>
 	</section>
 </body>
 </html>
