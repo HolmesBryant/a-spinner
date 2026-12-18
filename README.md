@@ -1,6 +1,6 @@
 # A-Spinner
 
-`<a-spinner>` is a customizable, standalone Custom Element for adding loading spinners to a page. It provides 7 built-in spinner styles, modal and non-modal display modes, slotted custom icon support, and CSS custom property theming.
+`<a-spinner>` is a customizable, standalone Custom Element for adding "loading" spinners to a page. It provides 7 built-in spinner styles, modal and non-modal display modes, slotted custom icon support, and CSS custom property theming.
 
 Demo: [https://holmesbryant.github.io/a-spinner/](https://holmesbryant.github.io/a-spinner/)
 
